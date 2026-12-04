@@ -8,6 +8,8 @@ interface SEOConfig {
   publishDate?: string;
   keywords?: string;
   noindex?: boolean;
+  /** Defaults to !noindex. Dec 2026: trimmed pages are noindex but follow, so their links still count. */
+  follow?: boolean;
   ogImage?: string;
 }
 
@@ -23,6 +25,7 @@ export function generateSEOMetadata({
   publishDate,
   keywords,
   noindex = false,
+  follow = !noindex,
   ogImage = '/og-v4.png?v=3',
 }: SEOConfig): Metadata {
   // Ensure canonical URL is properly formatted (non-www, with trailing slash)
@@ -68,10 +71,10 @@ export function generateSEOMetadata({
     // Robots
     robots: {
       index: !noindex,
-      follow: !noindex,
+      follow,
       googleBot: {
         index: !noindex,
-        follow: !noindex,
+        follow,
       },
     },
     

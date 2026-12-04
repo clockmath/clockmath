@@ -23,7 +23,9 @@ const byDate = (marks: CalendarMark[]) => {
  * days dotted. Built from the year alone (no "today"), so server and client
  * render the same markup.
  */
-export function YearGrid({ year, marks: given, monthLinks = true }: { year: number; marks?: CalendarMark[]; monthLinks?: boolean }) {
+// Dec 2026 trim: month headings no longer link to the month pages (noindex
+// now, see NOTES.md); pass monthLinks to bring the links back.
+export function YearGrid({ year, marks: given, monthLinks = false }: { year: number; marks?: CalendarMark[]; monthLinks?: boolean }) {
   // Other countries pass their own marks (lib/regionCalendar.ts, Nov 2026);
   // only the US months have pages of their own
   const marks = byDate(given ?? yearMarks(year));

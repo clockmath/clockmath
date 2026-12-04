@@ -41,6 +41,10 @@ export function monthMetadata(year: number, slug: string): Metadata {
     description: monthDescription(year, month),
     path: `/calendar/${year}/${slug}`,
     ogImage: '/og/countdown/holidays.png?v=3',
+    // Dec 2026 trim: noindex (links still followed) after Google's November
+    // core update; see NOTES.md. Out of the sitemap too.
+    noindex: true,
+    follow: true,
     keywords: [
       `${name} calendar`,
       `calendar ${name}`,

@@ -65,6 +65,10 @@ export async function generateMetadata({ params }: { params: Promise<{ pair: str
     description: pairDescription(p, year),
     path: `/time/${p.slug}`,
     ogImage: '/og/tool/timezone.png?v=3',
+    // Dec 2026 trim: noindex (links still followed) after Google's November
+    // core update; see NOTES.md. Out of the sitemap too.
+    noindex: true,
+    follow: true,
     keywords: [
       `${p.a.name} to ${p.b.name} time`,
       `${p.a.name} ${p.b.name} time difference`,

@@ -8,7 +8,6 @@ import StackedTable from '@/components/StackedTable';
 import JsonLd, { getFAQPageSchema } from '@/components/JsonLd';
 import { YearGrid, YearLegend, YearPrintButton } from '@/components/YearCalendar';
 import { useDarkMode } from '@/hooks/use-dark-mode';
-import { REGIONS, REGION_IDS } from '@/lib/regionCalendar';
 import { CALENDAR_YEARS, andList, longDate, shortDate, yearFacts, yearMarks } from '@/lib/yearCalendar';
 
 /**
@@ -233,11 +232,9 @@ export default function YearCalendarPage({ year }: { year: number }) {
   );
 }
 
-/** "Other years: 2026 · 2028" and "Other countries: 2027 UK · 2027 Canada" */
+/** "Other years: 2026 · 2028". Dec 2026 trim: no country links (those pages are noindex). */
 function YearLinks({ year }: { year: number }) {
   const others = CALENDAR_YEARS.filter((y) => y !== year);
-  // Nov 2026: the UK and Canada calendars (lib/regionCalendar.ts)
-  const countries = REGION_IDS.filter((r) => REGIONS[r].years.includes(year));
   return (
     <nav aria-label="Other calendars" className="text-sm text-muted-foreground">
       {others.length > 0 && (
@@ -248,19 +245,6 @@ function YearLinks({ year }: { year: number }) {
               {i > 0 && ' · '}
               <Link href={`/calendar/${y}/`} className="text-primary hover:text-primary/80 font-semibold">
                 {y} calendar
-              </Link>
-            </span>
-          ))}
-        </span>
-      )}
-      {countries.length > 0 && (
-        <span className="block">
-          Other countries:{' '}
-          {countries.map((r, i) => (
-            <span key={r}>
-              {i > 0 && ' · '}
-              <Link href={`/calendar/${year}/${r}/`} className="text-primary hover:text-primary/80 font-semibold">
-                {year} {REGIONS[r].name}
               </Link>
             </span>
           ))}
