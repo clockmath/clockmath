@@ -166,12 +166,6 @@ export default function DstDatesPage() {
               — a live countdown to the next change where you are
             </li>
             <li>
-              <Link href="/time/" className="text-primary hover:text-primary/80 font-semibold">
-                Time differences between cities
-              </Link>{' '}
-              — how the gaps shift when the clocks change
-            </li>
-            <li>
               <Link href="/tools/timezone/" className="text-primary hover:text-primary/80 font-semibold">
                 Time zone converter
               </Link>{' '}

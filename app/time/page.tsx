@@ -13,6 +13,10 @@ export const metadata = generateSEOMetadata({
     'The time difference between US and Canadian cities and London, Paris, Berlin, Athens, Mumbai, Manila, Tokyo, Sydney and Lusaka, with the dates it changes and the best meeting times.',
   path: '/time',
   ogImage: '/og/tool/timezone.png?v=3',
+  // Dec 2026 trim: noindex (links still followed) after Google's November
+  // core update; see NOTES.md. Out of the sitemap too.
+  noindex: true,
+  follow: true,
   keywords: 'time difference between cities, city time difference, time difference chart, us uk time difference, est to gmt, pst to gmt, time zones',
 });
 

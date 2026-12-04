@@ -2,8 +2,6 @@ import { MetadataRoute } from 'next';
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
-import { TIME_PAIRS } from '@/lib/timePairs';
-import { CALENDAR_YEARS, MONTH_SLUGS } from '@/lib/yearCalendar';
 
 // Define the base URL for the site
 const baseUrl = 'https://clockmath.com';
@@ -92,8 +90,13 @@ function gitLastmod(page: string): string | null {
 export default function sitemap(): MetadataRoute.Sitemap {
   const appDir = path.join(process.cwd(), 'app');
   // Embeds (/embed/…) are noindex widget frames, not pages to list.
-  // Dynamic routes (/time/[pair]) are listed from their data below.
-  const pages = Array.from(new Set(getAllPages(appDir))).filter((p) => !p.startsWith('/embed') && !p.includes('['));
+  // Dec 2026 trim: the time difference pages (/time/, /time/[pair]), the
+  // month calendars (/calendar/<year>/[month]) and the UK, Canada and
+  // Australia calendars are noindex after Google's November core update
+  // (NOTES.md), so they're left out. The US year calendars stay.
+  const pages = Array.from(new Set(getAllPages(appDir))).filter(
+    (p) => !p.startsWith('/embed') && !p.includes('[') && p !== '/time' && !/^\/calendar\/\d{4}\/[a-z]+$/.test(p),
+  );
   
   // Define custom priorities and change frequencies for different page types
   const sitemapEntries: MetadataRoute.Sitemap = pages.map((page) => {
@@ -108,8 +111,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     } else if (page === '/tools' || page.startsWith('/tools/')) {
       priority = 0.9;
       changeFreq = 'monthly';
-    } else if (page === '/time') {
-      priority = 0.8;
     } else if (page.startsWith('/countdown/')) {
       // Event countdown landing pages — deliberate traffic-capture pages.
       priority = 0.8;
@@ -149,49 +150,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     };
   });
   
-  // Time difference pages (Nov 2026): one per pair in lib/timePairs.ts,
-  // dated by the last commit to the template or the pair data. ':(literal)'
-  // because git reads "[pair]" in a path as a pattern.
-  let pairLastmod = '2026-11-12';
-  try {
-    const d = execFileSync('git', ['log', '-1', '--format=%cs', '--', ':(literal)app/time/[pair]', 'lib/timePairs.ts', 'components/TimePairBoard.tsx', 'components/TimePairHours.tsx'], {
-      encoding: 'utf-8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim();
-    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) pairLastmod = d;
-  } catch {
-    // keep the default
-  }
-  const additionalPages: MetadataRoute.Sitemap = TIME_PAIRS.map((p) => ({
-    url: `${baseUrl}/time/${p.slug}/`,
-    lastModified: pairLastmod,
-    changeFrequency: 'monthly',
-    priority: 0.8,
-  }));
-  
-  // Month calendars (Nov 2026): /calendar/<year>/<month>/ for each year with
-  // a calendar page, dated by the last commit to the month template or the
-  // calendar data (the same ':(literal)' for "[month]")
-  let monthLastmod = '2026-11-20';
-  try {
-    const d = execFileSync('git', ['log', '-1', '--format=%cs', '--', ':(glob)app/calendar/*/[[]month]/**', 'components/MonthCalendarPage.tsx', 'components/MonthCalendar.tsx', 'lib/yearCalendar.ts', 'lib/holidays.ts'], {
-      encoding: 'utf-8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim();
-    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) monthLastmod = d;
-  } catch {
-    // keep the default
-  }
-  const monthPages: MetadataRoute.Sitemap = CALENDAR_YEARS.flatMap((year) =>
-    MONTH_SLUGS.map((month) => ({
-      url: `${baseUrl}/calendar/${year}/${month}/`,
-      lastModified: monthLastmod,
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-    })),
-  );
-
-  return [...sitemapEntries, ...additionalPages, ...monthPages];
+  return sitemapEntries;
 }
 
 // Export the sitemap function as the default export

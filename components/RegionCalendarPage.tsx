@@ -27,6 +27,10 @@ export function regionMetadata(id: RegionId, year: number): Metadata {
     description: regionDescription(id, year),
     path: `/calendar/${year}/${id}`,
     ogImage: '/og/countdown/holidays.png?v=3',
+    // Dec 2026 trim: noindex (links still followed) after Google's November
+    // core update; see NOTES.md. Out of the sitemap too.
+    noindex: true,
+    follow: true,
     keywords: [`${year} calendar ${name}`, `${name} calendar ${year}`, `printable ${year} calendar ${name}`, ...extra].join(', '),
   });
 }
@@ -186,7 +190,7 @@ export default function RegionCalendarPage({ id, year }: { id: RegionId; year: n
       </div>
 
       <section className="max-w-3xl mx-auto mb-section st-cal-section" aria-label={`${year} ${region.name} calendar`}>
-        <YearGrid year={year} marks={marks} monthLinks={false} />
+        <YearGrid year={year} marks={marks} />
         <YearLegend {...labels.legend} />
       </section>
 
